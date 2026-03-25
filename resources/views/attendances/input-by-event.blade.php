@@ -1,0 +1,167 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex justify-between items-center">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                📋 Input Absensi: {{ $event->title }}
+            </h2>
+            <a href="{{ route('events.show', $event) }}" class="text-blue-600 hover:underline">← Kembali</a>
+        </div>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
+            <!-- Event Info -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-600">Tanggal</p>
+                        <p class="font-semibold">{{ $event->date->format('d M Y') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Waktu</p>
+                        <p class="font-semibold">{{ $event->start_time }} - {{ $event->end_time }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Lokasi</p>
+                        <p class="font-semibold">{{ $event->location }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Pembina</p>
+                        <p class="font-semibold">{{ $event->pembina->name }}</p>
+                    </div>
+                </div>
+            </div>
+
+            @if ($errors->any())
+                <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+                    <h3 class="text-red-800 font-semibold mb-2">Validasi Gagal:</h3>
+                    <ul class="text-red-700 list-disc list-inside text-sm">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @if (session('success'))
+                <div class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4 text-green-800">
+                    ✅ {{ session('success') }}
+                </div>
+            @endif
+
+            <!-- Attendance Form -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <form method="POST" action="{{ route('attendances.store-by-event', $event) }}" id="attendanceForm">
+                    @csrf
+
+                    <!-- Table Header -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-100 border-b">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">No</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Nama Anggota</th>
+                                    <th class="px-6 py-3 text-center text-sm font-semibold text-gray-700">Status</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($members as $index => $member)
+                                    @php
+                                        $attendance = $event->attendances()->where('member_id', $member->id)->first();
+                                    @endphp
+                                    <tr class="border-b hover:bg-gray-50">
+                                        <td class="px-6 py-3 text-sm text-gray-700">{{ $index + 1 }}</td>
+                                        <td class="px-6 py-3 text-sm font-medium text-gray-900">
+                                            {{ $member->user->name }}
+                                            <br>
+                                            <span class="text-xs text-gray-500">{{ $member->user->email }}</span>
+                                        </td>
+                                        <td class="px-6 py-3">
+                                            <select name="attendances[{{ $member->id }}][status]"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                                                onchange="updateBadge(this)">
+                                                <option value="">-- Pilih Status --</option>
+                                                <option value="hadir" {{ ($attendance?->status ?? old("attendances.$member->id.status")) === 'hadir' ? 'selected' : '' }}>
+                                                    ✅ Hadir
+                                                </option>
+                                                <option value="izin" {{ ($attendance?->status ?? old("attendances.$member->id.status")) === 'izin' ? 'selected' : '' }}>
+                                                    📝 Izin
+                                                </option>
+                                                <option value="sakit" {{ ($attendance?->status ?? old("attendances.$member->id.status")) === 'sakit' ? 'selected' : '' }}>
+                                                    🏥 Sakit
+                                                </option>
+                                                <option value="alpa" {{ ($attendance?->status ?? old("attendances.$member->id.status")) === 'alpa' ? 'selected' : '' }}>
+                                                    ❌ Alpa
+                                                </option>
+                                            </select>
+                                        </td>
+                                        <td class="px-6 py-3">
+                                            <input type="text" name="attendances[{{ $member->id }}][notes]"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                                                placeholder="Catatan (opsional)"
+                                                value="{{ $attendance?->notes ?? old("attendances.$member->id.notes") }}">
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                            📭 Belum ada anggota terdaftar
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="bg-gray-50 p-6 border-t">
+                        <p class="text-sm text-gray-600 mb-4">
+                            Total Anggota: <strong>{{ $members->count() }}</strong>
+                        </p>
+                        <div class="flex gap-3">
+                            <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold">
+                                ✅ Simpan Absensi
+                            </button>
+                            <a href="{{ route('events.show', $event) }}" class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 font-semibold">
+                                ❌ Batal
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Legend -->
+            <div class="mt-6 bg-blue-50 rounded-lg p-4">
+                <p class="text-sm font-semibold text-blue-900 mb-2">📌 Keterangan Status:</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-blue-800">
+                    <div>✅ <strong>Hadir</strong> - Anggota hadir</div>
+                    <div>📝 <strong>Izin</strong> - Tidak hadir karena ada keperluan</div>
+                    <div>🏥 <strong>Sakit</strong> - Tidak hadir karena sakit</div>
+                    <div>❌ <strong>Alpa</strong> - Tidak hadir tanpa keterangan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateBadge(selectElement) {
+            // Optional: Add visual feedback when selection changes
+            const status = selectElement.value;
+            selectElement.classList.remove('border-red-500', 'border-yellow-500', 'border-green-500');
+
+            if (status === 'hadir') {
+                selectElement.classList.add('border-green-500');
+            } else if (status === 'alpa') {
+                selectElement.classList.add('border-red-500');
+            } else if (status === 'izin' || status === 'sakit') {
+                selectElement.classList.add('border-yellow-500');
+            }
+        }
+
+        // Initialize on page load
+        document.querySelectorAll('select[name^="attendances"]').forEach(select => {
+            updateBadge(select);
+        });
+    </script>
+</x-app-layout>
