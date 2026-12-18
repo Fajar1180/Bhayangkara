@@ -88,6 +88,99 @@ npm run build
 
 ---
 
+## 🚀 Cara Menjalankan (Live Demo)
+
+Langkah singkat untuk menjalankan aplikasi secara lokal:
+
+1. **Klon repo & masuk ke folder**
+   ```bash
+   git clone https://github.com/Fajar1180/Bhayangkara.git
+   cd Bhayangkara
+   ```
+2. **Pasang dependensi PHP**
+   ```bash
+   composer install
+   ```
+3. **Siapkan environment**
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env`:
+   - `DB_CONNECTION=mysql`
+   - `DB_DATABASE=bhayangkara_db` (buat dulu: `CREATE DATABASE bhayangkara_db;`)
+   - `DB_USERNAME=root`
+   - `DB_PASSWORD=` (sesuaikan password MySQL Anda)
+4. **Generate key aplikasi**
+   ```bash
+   php artisan key:generate
+   ```
+5. **Migrasi & seed data**
+   ```bash
+   php artisan migrate --seed
+   ```
+6. **Bangun aset front-end**
+   ```bash
+   npm install
+   npm run build
+   ```
+7. **Jalankan server**
+   ```bash
+   php artisan serve
+   ```
+8. **Buka di browser**
+   ```
+   http://localhost:8000
+   ```
+   Login pakai akun seed (lihat bagian [Kredensial seed](#kredensial-seed-hasil-dbseed)).
+
+> Catatan: user hasil seed belum diverifikasi email. Jalankan sekali untuk
+> memverifikasi semua user agar menu dashboard bisa diakses:
+> `php artisan tinker` → `DB::table("users")->update(["email_verified_at" => now()]);`
+
+---
+
+## 📸 Tampilan Aplikasi
+
+### Halaman Login
+
+![Halaman login](docs/img/01-login.png)
+
+Formulir masuk dengan email dan password.
+
+---
+
+### Dashboard
+
+![Dashboard utama](docs/img/02-dashboard.png)
+
+Ringkasan setelah login sebagai admin.
+
+---
+
+### Kegiatan
+
+![Manajemen kegiatan](docs/img/03-kegiatan.png)
+
+Daftar kegiatan Saka Bhayangkara.
+
+---
+
+### Absensi
+
+![Rekap absensi](docs/img/04-absensi.png)
+
+Input dan rekapitulasi kehadiran per kegiatan.
+
+---
+
+### Anggota
+
+![Manajemen anggota](docs/img/05-anggota.png)
+
+Kelola data anggota per pangkalan.
+
+---
+
 ## 📁 Struktur Proyek
 
 ```
